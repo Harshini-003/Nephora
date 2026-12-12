@@ -1,0 +1,45 @@
+name: Verify and publish
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test && npm run demo
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npx vite preview --mode demo &
+          sleep 5
+          node browser.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  services:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: ./setup.ps1
+      - run: |
+          docker compose up -d --build
+          curl --retry 40 --retry-all-errors --retry-delay 3 -fsS http://localhost:8090/docs >/dev/null
+          docker compose exec -T api python -m pytest -q
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infrastructure validate
+  pages:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: demo
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/deploy-pages@v4

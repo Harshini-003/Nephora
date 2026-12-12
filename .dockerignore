@@ -1,0 +1,9 @@
+*
+!package*.json
+!*.ts
+!*.tsx
+!*.css
+!*.html
+!*.svg
+!nginx.conf
+!api/data.json
