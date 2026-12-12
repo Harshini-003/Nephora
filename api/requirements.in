@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+pymysql[rsa]
+alembic
+boto3
+pandas
+numpy
+scikit-learn
+pytest
+httpx
+celery[redis]
+argon2-cffi
+ruff
