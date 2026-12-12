@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+﻿import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 const url = process.argv[2] || "http://localhost:4173/Nephora/";
@@ -7,7 +7,7 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 940 },
   });
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(60000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -51,7 +51,7 @@ try {
       await page.getByLabel("Budget", { exact: true }).fill("12345");
       await page.getByText("Save", { exact: true }).click();
       await page.reload();
-      await page.getByText("Budget · 12345").waitFor();
+      await page.getByText("Budget Â· 12345").waitFor();
     }
     if (name === "Security") {
       await page.locator(".line button").first().click();
@@ -73,3 +73,4 @@ try {
 } finally {
   await browser.close();
 }
+

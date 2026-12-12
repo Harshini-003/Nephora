@@ -231,3 +231,4 @@ footer {
     display: none;
   }
 }
+article a + a { margin-left: 16px; }

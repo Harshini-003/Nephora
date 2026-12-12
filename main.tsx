@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+﻿import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Link, useLocation } from "react-router-dom";
 import {
@@ -208,7 +208,7 @@ function App() {
     <>
       <header>
         <Link to="/" className="brand">
-          <img width="38" src={import.meta.env.BASE_URL + "n.svg"} />
+          <img width="38" src={new URL("./n.svg", import.meta.url).href} />
           NEPHORA
         </Link>
         <nav>
@@ -684,3 +684,4 @@ createRoot(document.getElementById("root")!).render(
     </HashRouter>
   </QueryClientProvider>,
 );
+
