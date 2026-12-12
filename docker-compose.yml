@@ -1,0 +1,39 @@
+x-api: &api
+  build: ./api
+  image: nephora-api
+  environment:
+    DB: mysql+pymysql://nephora:${DB_PASSWORD:?Run setup.ps1}@mysql/nephora
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_started
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_USER: nephora
+      MYSQL_DATABASE: nephora
+    volumes: [database:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","127.0.0.1"]
+      interval: 5s
+      retries: 40
+  redis:
+    image: redis:7-alpine
+  api:
+    <<: *api
+    env_file: .env
+    ports: ["127.0.0.1:8090:8000"]
+    command: sh -c "python main.py && uvicorn main:app --host 0.0.0.0"
+  worker:
+    <<: *api
+    command: celery -A main.worker worker -B --concurrency=1
+  web:
+    build: .
+    ports: ["127.0.0.1:3090:80"]
+    depends_on: [api]
+volumes:
+  database:
