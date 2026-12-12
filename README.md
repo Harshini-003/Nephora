@@ -3,6 +3,10 @@
 
 Explore a synthetic AWS estate across four regions, trace projected spend, and review idle compute and configuration findings. This portfolio project is under development. See [verification](VERIFICATION.md) before using it.
 
+[Explore the public simulation](https://harshini-003.github.io/Nephora/) | [Screenshot gallery](docs/screenshots) | [Technical interview guide](INTERVIEW.md)
+
+![Cloud overview](docs/screenshots/Overview.png)
+
 ## Try a five-minute investigation
 1. Open Overview. Compare 7 and 90 days of spend and open Forecast.
 2. Search Resources for `atlas-ec2-100`. Check CPU and the monthly rate.
@@ -30,3 +34,12 @@ With Node 24 run `npm ci`, `npm run demo`, then `npx vite preview --mode demo`. 
 - [Interview notes](INTERVIEW.md)
 
 No cloud deployment is required. The UI uses synthetic metrics in both builds. The isolated live discovery endpoint is disabled by default. Never put credentials into the frontend.
+
+## Screens
+[Resources](docs/screenshots/Resources.png) | [Forecast](docs/screenshots/Forecast.png) | [Security](docs/screenshots/Security.png) | [Topology](docs/screenshots/Topology.png) | [Terraform](docs/screenshots/Terraform.png) | [Overview-390](docs/screenshots/Overview-390.png)
+
+## Scope
+The topology graph displays region membership only. The rules assistant supports spend, savings and security prompts. CloudWatch and Cost Explorer require separate opt-ins and are exposed through the read-only API. Terraform templates are for review. The AWS modules can create billable resources outside the application. No deployment of those resources is required or automated.
+
+## Stack
+React, TypeScript, Vite, Tailwind, Motion, ECharts, FastAPI, SQLAlchemy, MySQL 8.4, Redis, Celery, Boto3, scikit-learn, Nginx, Terraform, Docker Compose, Playwright, Vitest, Pytest and GitHub Actions.
