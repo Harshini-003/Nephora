@@ -51,7 +51,7 @@ try {
       await page.getByLabel("Budget", { exact: true }).fill("12345");
       await page.getByText("Save", { exact: true }).click();
       await page.reload();
-      await page.getByText("Budget Â· 12345").waitFor();
+      await page.getByText("Budget \u00b7 12345").waitFor();
     }
     if (name === "Security") {
       await page.locator(".line button").first().click();
