@@ -35,7 +35,15 @@ jobs:
           sleep 15
           docker compose exec -T api python -c "from main import Session,engine,User,select; assert len(Session(engine).scalars(select(User)).all())>1"
       - uses: hashicorp/setup-terraform@v3
-      - run: terraform -chdir=infrastructure validate
+      - run: |
+          terraform -chdir=infrastructure validate
+          terraform fmt -check -recursive infrastructure
+          export TF_PLUGIN_CACHE_DIR="$RUNNER_TEMP/providers"
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          for dir in infrastructure/modules/*; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+          done
   pages:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: demo

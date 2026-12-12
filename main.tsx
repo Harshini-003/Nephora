@@ -1,4 +1,5 @@
-﻿import React, { useState, useEffect, useRef } from "react";
+import { Reports, Terraform, MapView } from "./panels";
+import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Link, useLocation } from "react-router-dom";
 import {
@@ -504,59 +505,21 @@ function Workspace({
             </>
           )}
           {p === "Alerts" && config("Threshold", threshold, 100)}
-          {p === "Reports" && (
-            <>
-              <button
-                onClick={() =>
-                  save(
-                    "inventory.csv",
-                    [
-                      "id,service,region,cpu,cost,risk",
-                      ...rows.map((r) => Object.values(r).join(",")),
-                    ].join("\n"),
-                  )
-                }
-              >
-                Export CSV
-              </button>
-              <button
-                onClick={() =>
-                  save("inventory.json", JSON.stringify(rows, null, 2))
-                }
-              >
-                JSON
-              </button>
-              <button onClick={() => window.print()}>Print / PDF</button>
-            </>
+          {p === "Reports" ? (
+            <Reports rows={rows} events={events} daily={d.daily} save={save} />
+          ) : p === "Terraform" ? (
+            <Terraform rows={rows} save={save} />
+          ) : p === "Topology" ? (
+            <MapView rows={rows} pick={select} />
+          ) : p === "Security" ? (
+            list(risks, "Resolve")
+          ) : p === "Recommendations" ? (
+            list(idle, "Accept")
+          ) : p === "Alerts" ? (
+            list(alerts, "Acknowledge")
+          ) : (
+            list(rows)
           )}
-          {p === "Terraform" && r && (
-            <>
-              <pre>{template(r)}</pre>
-              <button onClick={() => save("main.tf", template(r))}>
-                Download Terraform
-              </button>
-            </>
-          )}
-          {p === "Topology"
-            ? Array.from(new Set(rows.map((r) => r.region))).map((s) => (
-                <div key={s}>
-                  <h2>☁ AWS → {s}</h2>
-                  {rows
-                    .filter((r) => r.region === s)
-                    .map((r) => (
-                      <button key={r.id} onClick={() => select(r)}>
-                        ↳ {r.id}
-                      </button>
-                    ))}
-                </div>
-              ))
-            : p === "Security"
-              ? list(risks, "Resolve")
-              : p === "Recommendations"
-                ? list(idle, "Accept")
-                : p === "Alerts"
-                  ? list(alerts, "Acknowledge")
-                  : list(rows)}
         </article>
       )}
       {p === "Budget" && (

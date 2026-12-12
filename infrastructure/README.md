@@ -1,0 +1,2 @@
+# Terraform
+The root validates an offline budget calculation. Modules under modules/ declare real resources and can incur charges. They are isolated from the root. No credentials are needed to format or validate. Use terraform init -backend=false in a module before terraform validate. Do not apply for this demo. Use dedicated private subnets and distinct accounts per environment. Review database backups, IAM privileges, logging, costs and deletion protection before any separate deployment.

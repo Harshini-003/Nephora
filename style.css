@@ -231,4 +231,22 @@ footer {
     display: none;
   }
 }
-article a + a { margin-left: 16px; }
+article a + a {
+  margin-left: 16px;
+}
+td,
+th {
+  padding: 10px 14px;
+  border-bottom: 1px solid #20504e;
+  text-align: left;
+}
+table {
+  width: 100%;
+  margin-top: 18px;
+}
+pre {
+  max-height: 310px;
+}
+details {
+  margin-top: 12px;
+}
