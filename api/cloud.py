@@ -14,7 +14,7 @@ def forecast(values):
     model.fit(x,y)
     return dict(mae=round(float(error),2),next30=round(float(model.predict(np.arange(len(y),len(y)+30).reshape(-1,1)).clip(0).sum()),2))
 
-def discover(region,role=None,session=None):
+def discover(region,role=None,session=None,include_metrics=False,include_costs=False):
     session=session or boto3.Session(region_name=region)
     if role:
         c=session.client("sts").assume_role(RoleArn=role,RoleSessionName="NephoraRead")["Credentials"]
@@ -33,4 +33,19 @@ def discover(region,role=None,session=None):
                         items.append(dict(service=key,id=row[field],cpu=None))
         except (ClientError,BotoCoreError) as exc:
             errors[op]=type(exc).__name__
-    return dict(account=account,items=items,errors=errors)
+    from metrics import cpu, costs
+    if include_metrics:
+        client=session.client("cloudwatch")
+        for item in items:
+            if item["service"] == "Reservations":
+                try:
+                    item["cpu"]=cpu(client,item["id"])
+                except (ClientError,BotoCoreError) as exc:
+                    errors[item["id"]]=type(exc).__name__
+    billing=None
+    if include_costs:
+        try:
+            billing=costs(session.client("ce",region_name="us-east-1"))
+        except (ClientError,BotoCoreError) as exc:
+            errors["costs"]=type(exc).__name__
+    return dict(account=account,items=items,errors=errors,billing=billing)

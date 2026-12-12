@@ -29,6 +29,7 @@ try {
   await shot("Landing");
   await page.getByText("Explore Dashboard", { exact: false }).click();
   await page.locator("canvas").first().waitFor();
+  assert(await page.locator("img").evaluate((i) => i.naturalWidth > 0));
   await shot("Overview");
   for (const name of "Resources Monitoring Costs Budget Forecast Security Recommendations Aurora Topology Terraform Alerts Incidents Reports Administration Audit Profile Architecture".split(
     " ",
@@ -57,6 +58,11 @@ try {
       await page.locator(".line button").first().click();
       await shot("Finding");
     }
+    if (name === "Alerts") {
+      await page.getByRole("button", { name: "Acknowledge" }).first().click();
+      await page.getByText("Acknowledge saved").waitFor();
+    }
+    if (name === "Incidents") await page.getByText(/Acknowledge/).waitFor();
     if (name === "Reports") {
       const download = page.waitForEvent("download");
       await page.getByText("Export CSV").click();
@@ -73,4 +79,3 @@ try {
 } finally {
   await browser.close();
 }
-

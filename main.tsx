@@ -604,7 +604,9 @@ function Workspace({
       )}
       {["Audit", "Incidents"].includes(p) && (
         <article>
-          {!events.length && "No activity yet"}
+          {!events.some(
+            (e) => p === "Audit" || ["Resolve", "Acknowledge"].includes(e.kind),
+          ) && "No activity yet"}
           {events
             .filter(
               (e) =>
@@ -684,4 +686,3 @@ createRoot(document.getElementById("root")!).render(
     </HashRouter>
   </QueryClientProvider>,
 );
-

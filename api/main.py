@@ -84,7 +84,7 @@ def record(a:Action,u=Depends(user),s=Depends(db)):
 @app.get("/api/live")
 def live(u=Depends(user)):
     if u.role!="Administrator" or os.getenv("LIVE")!="enabled": raise HTTPException(403)
-    return discover(os.getenv("AWS_REGION","us-east-1"),os.getenv("ROLE_ARN"))
+    return discover(os.getenv("AWS_REGION","us-east-1"),os.getenv("ROLE_ARN"),include_metrics=os.getenv("METRICS")=="enabled",include_costs=os.getenv("BILLING")=="enabled")
 if __name__=="__main__":
     Base.metadata.create_all(engine)
     with Session(engine) as s:

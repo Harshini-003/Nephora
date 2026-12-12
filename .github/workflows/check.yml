@@ -31,6 +31,9 @@ jobs:
           docker compose up -d --build
           curl --retry 40 --retry-all-errors --retry-delay 3 -fsS http://localhost:8090/docs >/dev/null
           docker compose exec -T api python -m pytest -q
+          docker compose restart mysql
+          sleep 15
+          docker compose exec -T api python -c "from main import Session,engine,User,select; assert len(Session(engine).scalars(select(User)).all())>1"
       - uses: hashicorp/setup-terraform@v3
       - run: terraform -chdir=infrastructure validate
   pages:
